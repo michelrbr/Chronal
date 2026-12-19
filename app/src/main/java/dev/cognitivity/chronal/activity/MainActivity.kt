@@ -167,12 +167,12 @@ class MainActivity : BaseActivity() {
         super.onResume()
         microphoneEnabled = ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
+        val metronomeViewModel: MetronomeViewModel by viewModels()
+        metronomeViewModel.refreshTracks()
+
         CoroutineScope(Dispatchers.IO).launch {
             Settings.LAST_OPEN.save(System.currentTimeMillis())
         }
-
-        val metronomeViewModel: MetronomeViewModel by viewModels()
-        metronomeViewModel.reloadMetronomeState()
     }
 
     fun setKeepScreenOn(enabled: Boolean) {

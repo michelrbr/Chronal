@@ -265,7 +265,7 @@ fun TrackList(viewModel: MetronomeViewModel, modifier: Modifier = Modifier) {
                     },
                     onDeleteFinish = {
                         settingsDialogIndex = null
-                        viewModel.reloadMetronomeState()
+                        viewModel.refreshTracks()
                     },
                     onSwitchEditor = {}
                 )

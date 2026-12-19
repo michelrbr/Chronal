@@ -86,26 +86,16 @@ class MetronomeViewModel: ViewModel() {
     val audioTrack = metronome.audioTrack
 
     init {
-        syncMetronomeState()
+        refreshTracks()
     }
 
-    fun syncMetronomeState() {
+    /**
+     * Mirror the engine's live track list into the UI without touching the engine.
+     * Safe to call on every resume: it does not rebuild track objects, so playback
+     * position is preserved.
+     */
+    fun refreshTracks() {
         _tracks.value = metronome.tracks.toList()
-
-        CoroutineScope(Dispatchers.Main).launch {
-            metronome.tracks[0].pauseEvents.collect { paused ->
-                _playing.value = !paused
-            }
-        }
-    }
-
-    fun reloadMetronomeState() {
-        val config = Settings.METRONOME_CONFIG.get()
-        val tracks = config.tracks.map { MetronomeTrack.fromSetting(it) }
-        metronome.bpm = config.bpm
-        _tracks.value = tracks.toMutableList()
-        metronome.tracks = tracks.toMutableList()
-        setPlaying(ChronalApp.getInstance().metronome.playing)
     }
 
     fun setPlaying(newValue: Boolean) {
