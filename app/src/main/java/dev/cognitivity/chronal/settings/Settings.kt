@@ -200,7 +200,7 @@ object Settings {
         tracks.remove(metronomeConfigTrack)
         METRONOME_CONFIG.set(config.copy(tracks = tracks))
 
-        ChronalApp.getInstance().metronome.tracks = config.tracks.map { MetronomeTrack.fromSetting(it) }.toMutableList()
+        ChronalApp.getInstance().metronome.tracks = tracks.map { MetronomeTrack.fromSetting(it) }.toMutableList()
         return true
     }
 }
