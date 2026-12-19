@@ -58,6 +58,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -109,7 +110,12 @@ class Metronome(
     private var handlerThread = HandlerThread("metronome")
     private var handler: Handler
 
-    var playing = false
+    private val _isPlaying = MutableStateFlow(false)
+    val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    /** Read-only view of [isPlaying]; single source of truth for playback state. */
+    val playing: Boolean
+        get() = _isPlaying.value
     var timestamp = 0L
 
     var preparing by mutableStateOf(false)
@@ -182,7 +188,7 @@ class Metronome(
 
             synchronized(schedulerLock) {
                 timestamp = System.currentTimeMillis()
-                playing = true
+                _isPlaying.value = true
 
                 val countInModifier = modifiers.find { it is CountIn } as? CountIn
                 if(countInModifier != null) {
@@ -224,7 +230,7 @@ class Metronome(
     }
 
     fun stop() {
-        playing = false
+        _isPlaying.value = false
         handler.removeCallbacks(audioRunnable)
 
         synchronized(schedulerLock) {

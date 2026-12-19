@@ -25,6 +25,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dev.cognitivity.chronal.ChronalApp
 import dev.cognitivity.chronal.R
 import dev.cognitivity.chronal.activity.vibratorManager
@@ -87,6 +88,9 @@ class MetronomeViewModel: ViewModel() {
 
     init {
         refreshTracks()
+        viewModelScope.launch {
+            metronome.isPlaying.collect { _playing.value = it }
+        }
     }
 
     /**
